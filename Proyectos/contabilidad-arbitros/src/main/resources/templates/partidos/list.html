@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout :: head">
+    <title>Gestión de Partidos</title>
+</head>
+<body>
+    <div th:replace="layout :: nav"></div>
+    
+    <div class="container mt-4">
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+            <div>
+                <h2 class="mb-1">Gestión de Partidos</h2>
+                <p class="text-muted">Administra los partidos e informes arbitrales</p>
+            </div>
+            <button class="btn btn-custom-primary d-flex align-items-center"
+                    data-bs-toggle="modal"
+                    data-bs-target="#partidoModal">
+                <i class='bx bx-plus-circle me-2'></i>
+                Nuevo Partido
+            </button>
+        </div>
+
+        <!-- Tabla de partidos -->
+        <div class="table-responsive fade-in">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre Partido</th>
+                        <th>Fecha</th>
+                        <th>Árbitro</th>
+                        <th>Informe</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="partido : ${partidos}" class="align-middle">
+                        <td th:text="${partido.id}"></td>
+                        <td th:text="${partido.nombrePartido}"></td>
+                        <td th:text="${#temporals.format(partido.fecha, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${partido.arbitro.nombre + ' ' + partido.arbitro.apellido}"></td>
+                        <td>
+                            <span th:if="${partido.informe != null && partido.informe.aprobado}" 
+                                  class="badge bg-success">
+                                <i class='bx bx-check-circle'></i> Aprobado
+                            </span>
+                            <span th:if="${partido.informe != null && !partido.informe.aprobado}" 
+                                  class="badge bg-warning">
+                                <i class='bx bx-time'></i> Pendiente
+                            </span>
+                            <span th:if="${partido.informe == null}" 
+                                  class="badge bg-secondary">
+                                Sin informe
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/partidos/{id}/delete(id=${partido.id})}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('¿Estás seguro de eliminar este partido?')">
+                                    <i class='bx bx-trash'></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Modal para nuevo partido -->
+        <div class="modal fade modal-custom" id="partidoModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class='bx bx-football me-2'></i>
+                            Nuevo Partido
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form th:action="@{/partidos/save}"
+                              method="post"
+                              enctype="multipart/form-data"
+                              class="form-custom needs-validation"
+                              novalidate>
+                            
+                            <div class="mb-4">
+                                <label for="arbitroId" class="form-label">Árbitro</label>
+                                <select class="form-select" id="arbitroId" name="arbitroId" required>
+                                    <option value="">Selecciona un árbitro</option>
+                                    <option th:each="arbitro : ${arbitros}" 
+                                            th:value="${arbitro.id}"
+                                            th:text="${arbitro.nombre + ' ' + arbitro.apellido}">
+                                    </option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="nombrePartido" class="form-label">Nombre del Partido</label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="nombrePartido"
+                                       name="nombrePartido"
+                                       required
+                                       placeholder="Ej: Semifinal Copa XYZ">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="fecha" class="form-label">Fecha</label>
+                                <input type="date"
+                                       class="form-control"
+                                       id="fecha"
+                                       name="fecha"
+                                       required>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="informeFile" class="form-label">Informe Arbitral (PDF)</label>
+                                <input type="file"
+                                       class="form-control"
+                                       id="informeFile"
+                                       name="informeFile"
+                                       accept=".pdf"
+                                       required>
+                                <small class="text-muted">Solo archivos PDF</small>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">
+                                    <i class='bx bx-x me-1'></i>
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-custom-primary">
+                                    <i class='bx bx-check me-1'></i>
+                                    Guardar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Validación del formulario
+        (() => {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+    </script>
+</body>
+</html>

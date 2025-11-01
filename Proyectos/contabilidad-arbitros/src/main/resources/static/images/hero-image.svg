@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+    <style>
+        .primary { fill: #2c3e50; }
+        .secondary { fill: #3498db; }
+        .accent { fill: #e74c3c; }
+    </style>
+    <circle cx="250" cy="250" r="240" fill="#ecf0f1"/>
+    <g class="primary">
+        <path d="M250 100c-82.8 0-150 67.2-150 150s67.2 150 150 150 150-67.2 150-150-67.2-150-150-150zm0 280c-71.7 0-130-58.3-130-130s58.3-130 130-130 130 58.3 130 130-58.3 130-130 130z"/>
+    </g>
+    <g class="secondary">
+        <circle cx="250" cy="250" r="50"/>
+        <path d="M250 170c-44.1 0-80 35.9-80 80s35.9 80 80 80 80-35.9 80-80-35.9-80-80-80zm0 140c-33.1 0-60-26.9-60-60s26.9-60 60-60 60 26.9 60 60-26.9 60-60 60z"/>
+    </g>
+    <g class="accent">
+        <circle cx="250" cy="180" r="15"/>
+        <circle cx="320" cy="250" r="15"/>
+        <circle cx="250" cy="320" r="15"/>
+        <circle cx="180" cy="250" r="15"/>
+    </g>
+</svg>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Contabilidad de Partidos Arbitrados</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f8f9fa;
+    }
+
+    h1, h2 { color: #333; }
+
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    input, select, button {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover { background: #0056b3; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background: #007bff;
+      color: white;
+    }
+
+    .btn-aprobar {
+      background: #28a745;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+    }
+
+    .btn-rechazar {
+      background: #dc3545;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+    }
+
+    .btn-descargar {
+      background: #17a2b8;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+    }
+
+    .btn-eliminar {
+      background: #6c757d;
+      color: white;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>📊 Contabilidad de Partidos Arbitrados</h1>
+
+  <!-- FORMULARIO PARA REGISTRAR PARTIDO -->
+  <form id="partidoForm">
+    <label>Nombre del Partido:</label>
+    <input type="text" id="nombrePartido" required>
+
+    <label>Fecha del Partido:</label>
+    <input type="date" id="fecha" required>
+
+    <label>ID del Árbitro:</label>
+    <input type="number" id="arbitroId" required>
+
+    <label>Informe Arbitral (PDF o imagen):</label>
+    <input type="file" id="informe" accept=".pdf,.jpg,.png" required>
+
+    <button type="submit">Registrar Partido</button>
+  </form>
+
+  <!-- TABLA DE PARTIDOS -->
+  <h2>📋 Lista de Partidos</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Partido</th>
+        <th>Fecha</th>
+        <th>Árbitro</th>
+        <th>Informe</th>
+        <th>Aprobado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="tablaPartidos"></tbody>
+  </table>
+
+  <script>
+    const API_URL = "http://localhost:8080/api/partidos";
+
+    // CARGAR TODOS LOS PARTIDOS
+    async function cargarPartidos() {
+      const res = await fetch(API_URL);
+      const partidos = await res.json();
+      const tabla = document.getElementById("tablaPartidos");
+      tabla.innerHTML = "";
+
+      partidos.forEach(p => {
+        const aprobado = p.informe?.aprobado === true ? "✅ Sí" : "❌ No";
+        const fila = `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.nombrePartido}</td>
+            <td>${p.fecha}</td>
+            <td>${p.arbitro ? (p.arbitro.nombre || p.arbitro.id) : "Desconocido"}</td>
+            <td>
+              ${p.informe?.rutaArchivo
+                ? `<button class="btn-descargar" onclick="verInforme('${p.informe.rutaArchivo}')">Ver</button>`
+                : "Sin informe"}
+            </td>
+            <td>${aprobado}</td>
+            <td>
+              <button class="btn-aprobar" onclick="aprobarInforme(${p.id}, true)">Aprobar</button>
+              <button class="btn-rechazar" onclick="aprobarInforme(${p.id}, false)">Rechazar</button>
+              <button class="btn-eliminar" onclick="eliminarPartido(${p.id})">Eliminar</button>
+            </td>
+          </tr>
+        `;
+        tabla.innerHTML += fila;
+      });
+    }
+
+    // REGISTRAR NUEVO PARTIDO
+    document.getElementById("partidoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append("arbitroId", document.getElementById("arbitroId").value);
+      formData.append("nombrePartido", document.getElementById("nombrePartido").value);
+      formData.append("fecha", document.getElementById("fecha").value);
+      formData.append("informe", document.getElementById("informe").files[0]);
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: formData
+      });
+
+      if (res.ok) {
+        alert("✅ Partido registrado con éxito");
+        e.target.reset();
+        cargarPartidos();
+      } else {
+        alert("❌ Error al registrar el partido");
+      }
+    });
+
+    // APROBAR O RECHAZAR INFORME
+    async function aprobarInforme(id, aprobado) {
+      const res = await fetch(`${API_URL}/${id}/aprobarInforme?aprobado=${aprobado}`, {
+        method: "POST"
+      });
+      if (res.ok) {
+        alert(aprobado ? "✅ Informe aprobado" : "❌ Informe rechazado");
+        cargarPartidos();
+      } else {
+        alert("⚠️ No se pudo actualizar el estado del informe");
+      }
+    }
+
+    // ELIMINAR PARTIDO
+    async function eliminarPartido(id) {
+      if (!confirm("¿Deseas eliminar este partido?")) return;
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        alert("🗑️ Partido eliminado");
+        cargarPartidos();
+      } else {
+        alert("❌ No se pudo eliminar el partido");
+      }
+    }
+
+    // VER O DESCARGAR INFORME
+    function verInforme(ruta) {
+      // Aquí se asume que los informes están almacenados en una carpeta accesible (ej: /uploads/)
+      window.open(`http://localhost:8080/${ruta}`, "_blank");
+    }
+
+    // CARGAR PARTIDOS AL INICIAR
+    cargarPartidos();
+  </script>
+
+</body>
+</html>

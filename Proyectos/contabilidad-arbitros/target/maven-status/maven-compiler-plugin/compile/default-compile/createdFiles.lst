@@ -1,0 +1,14 @@
+com\arbitros\contabilidad_arbitros\controller\HomeController.class
+com\arbitros\contabilidad_arbitros\repository\ArbitroRepository.class
+com\arbitros\contabilidad_arbitros\controller\PartidoWebController.class
+com\arbitros\contabilidad_arbitros\model\Partido.class
+com\arbitros\contabilidad_arbitros\ContabilidadArbitrosApplication.class
+com\arbitros\contabilidad_arbitros\service\PartidoService.class
+com\arbitros\contabilidad_arbitros\model\InformeArbitral.class
+com\arbitros\contabilidad_arbitros\repository\InformeArbitralRepository.class
+com\arbitros\contabilidad_arbitros\repository\PartidoRepository.class
+com\arbitros\contabilidad_arbitros\service\ArbitroService.class
+com\arbitros\contabilidad_arbitros\controller\ArbitroWebController.class
+com\arbitros\contabilidad_arbitros\controller\PartidoController.class
+com\arbitros\contabilidad_arbitros\model\Arbitro.class
+com\arbitros\contabilidad_arbitros\controller\ArbitroController.class

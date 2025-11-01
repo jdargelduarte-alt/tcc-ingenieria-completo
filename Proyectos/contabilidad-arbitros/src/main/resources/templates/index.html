@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contabilidad de Partidos - Árbitros</title>
+  <style>
+    :root{--bg:#f7f9fc;--card:#ffffff;--muted:#6b7280;--accent:#2563eb}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:var(--bg);color:#111}
+    header{background:linear-gradient(90deg,#0ea5e9, #2563eb);color:white;padding:18px 20px}
+    .container{max-width:1100px;margin:20px auto;padding:0 16px}
+    .grid{display:grid;gap:16px}
+    .row-2{grid-template-columns:1fr 360px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+    h1{margin:0;font-size:20px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input,select,textarea{width:100%;padding:8px 10px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px}
+    .actions{display:flex;gap:8px;align-items:center}
+    button{background:var(--accent);color:white;border:0;padding:9px 12px;border-radius:8px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid #e6e9ef;color:#111}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #f1f5f9;font-size:14px}
+    th{font-weight:600;color:#374151}
+    .muted{color:var(--muted);font-size:13px}
+    .summary{display:flex;gap:10px;flex-wrap:wrap}
+    .pill{background:#eef2ff;padding:8px 12px;border-radius:999px;font-weight:600}
+    .file-input{font-size:13px}
+    .small{font-size:13px}
+    .right{text-align:right}
+    @media(max-width:900px){.row-2{grid-template-columns:1fr}.actions{flex-direction:column;align-items:stretch}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Contabilidad de Partidos dirigidos — Panel Árbitro</h1>
+      <p class="muted">Registra partidos, reportes, y calcula pagos según categoría.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid row-2">
+      <div class="card">
+        <h2>Registrar partido</h2>
+        <form id="matchForm">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+            <div>
+              <label>Fecha</label>
+              <input type="date" id="date" required />
+            </div>
+            <div>
+              <label>Hora</label>
+              <input type="time" id="time" required />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+            <div>
+              <label>Competición / Liga</label>
+              <input id="competition" placeholder="Ej: Liga Municipal" />
+            </div>
+            <div>
+              <label>Categoría Árbitro</label>
+              <select id="category">
+                <option value="1">1 — Máxima</option>
+                <option value="2">2 — Intermedia</option>
+                <option value="3">3 — Inicial</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+            <div>
+              <label>Local</label>
+              <input id="home" placeholder="Equipo local" />
+            </div>
+            <div>
+              <label>Visitante</label>
+              <input id="away" placeholder="Equipo visitante" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+            <div>
+              <label>Árbitro</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select id="arbitroSelect" style="flex:1">
+                  <option value="">-- Seleccione un árbitro --</option>
+                </select>
+                <button type="button" id="addArbitroBtn" class="ghost" title="Agregar árbitro">+</button>
+              </div>
+            </div>
+            <div>
+              <label>Nombre de partido (opcional)</label>
+              <input id="nombrePartido" placeholder="Ej: Local vs Visitante - Liga" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <label>Informe arbitral (PDF / imagen)</label>
+            <input id="reportFile" class="file-input" type="file" accept=".pdf,image/*" />
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+            <div style="flex:1">
+              <label>Notas</label>
+              <textarea id="notes" rows="2" placeholder="Incidencias, sanciones, observaciones..."></textarea>
+            </div>
+            <div style="width:160px">
+              <label>Pago calculado</label>
+              <div class="pill right" id="calculatedPay">$0</div>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:12px">
+            <button type="submit">Guardar partido</button>
+            <button type="button" class="ghost" id="clearBtn">Limpiar</button>
+            <div style="margin-left:auto" class="small muted">Tasa por categoría: 1=$120.000, 2=$90.000, 3=$60.000 (editable)</div>
+          </div>
+        </form>
+
+        <div style="margin-top:16px">
+          <label>Buscar / filtrar</label>
+          <input id="search" placeholder="Buscar por equipo, fecha o liga" />
+        </div>
+
+        <div style="margin-top:12px">
+          <table id="matchesTable">
+            <thead>
+              <tr><th>Fecha</th><th>Competición</th><th>Partido</th><th>Categoría</th><th>Pago</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <aside class="card">
+        <h3>Resumen & Acciones</h3>
+        <div class="summary" style="margin-top:8px">
+          <div class="pill" id="totalMatches">0 partidos</div>
+          <div class="pill" id="totalToPay">$0</div>
+        </div>
+
+        <div style="margin-top:14px">
+          <label>Configurar tarifas</label>
+          <div style="display:grid;gap:8px;margin-top:8px">
+            <div>
+              <label>Tarifa categoría 1</label>
+              <input id="rate1" type="number" value="120000" />
+            </div>
+            <div>
+              <label>Tarifa categoría 2</label>
+              <input id="rate2" type="number" value="90000" />
+            </div>
+            <div>
+              <label>Tarifa categoría 3</label>
+              <input id="rate3" type="number" value="60000" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button id="recalc">Recalcular totales</button>
+              <button id="exportCsv" class="ghost">Exportar CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px">
+          <h4>Detalles</h4>
+          <div class="muted small" id="details">No hay partidos registrados.</div>
+        </div>
+
+      </aside>
+    </section>
+  </main>
+
+  <script>
+  // En producción usamos el backend REST para persistir partidos.
+  const matches = [];
+
+    const form = document.getElementById('matchForm');
+    const tableBody = document.querySelector('#matchesTable tbody');
+    const totalMatchesEl = document.getElementById('totalMatches');
+    const totalToPayEl = document.getElementById('totalToPay');
+    const detailsEl = document.getElementById('details');
+
+    function getRates(){
+      return {
+        1: Number(document.getElementById('rate1').value) || 0,
+        2: Number(document.getElementById('rate2').value) || 0,
+        3: Number(document.getElementById('rate3').value) || 0,
+      }
+    }
+
+    function calculatePay(category){
+      const rates = getRates();
+      return rates[category] || 0;
+    }
+
+    // Actualiza mostrador de pago al cambiar categoría
+    document.getElementById('category').addEventListener('change', e => {
+      const val = e.target.value;
+      document.getElementById('calculatedPay').textContent = '$' + Number(calculatePay(val)).toLocaleString();
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      // Crear nombrePartido si el usuario no lo proporcionó
+      const home = document.getElementById('home').value || '';
+      const away = document.getElementById('away').value || '';
+      const competition = document.getElementById('competition').value || '';
+      const nombrePartidoInput = document.getElementById('nombrePartido').value;
+      const nombrePartido = nombrePartidoInput && nombrePartidoInput.trim().length>0 ? nombrePartidoInput : `${home} vs ${away}${competition? ' - ' + competition : ''}`.trim();
+
+      const arbitroId = document.getElementById('arbitroSelect').value;
+      if(!arbitroId){ alert('Seleccione un árbitro antes de guardar.'); return; }
+
+      const fileInput = document.getElementById('reportFile');
+      const formData = new FormData();
+      formData.append('arbitroId', arbitroId);
+      formData.append('nombrePartido', nombrePartido);
+      formData.append('fecha', document.getElementById('date').value);
+      if(fileInput.files[0]) formData.append('informe', fileInput.files[0]);
+
+      try{
+        const resp = await fetch('/api/partidos', { method: 'POST', body: formData });
+        if(!resp.ok){
+          const text = await resp.text();
+          throw new Error('Error guardando partido: ' + resp.status + ' ' + text);
+        }
+        const saved = await resp.json();
+        // Actualizar la tabla recargando desde el servidor
+        await loadPartidos();
+        form.reset();
+        document.getElementById('calculatedPay').textContent = '$0';
+      }catch(err){
+        console.error(err);
+        alert('No se pudo guardar el partido. Ver consola para más detalles.');
+      }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', ()=>form.reset());
+
+    function renderTable(filter=''){
+      tableBody.innerHTML = '';
+      const rows = matches.filter(m => {
+        const search = filter.toLowerCase();
+        return !search || [m.home,m.away,m.competition,m.date].join(' ').toLowerCase().includes(search);
+      });
+      let total = 0;
+      rows.forEach(m => {
+        total += m.pay;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.date} ${m.time || ''}</td>
+          <td>${escapeHtml(m.competition || '')}</td>
+          <td>${escapeHtml(m.home)} vs ${escapeHtml(m.away)}<div class="muted small">${m.fileName ? 'Informe: ' + escapeHtml(m.fileName) : ''}</div></td>
+          <td>${m.category}</td>
+          <td>$${Number(m.pay).toLocaleString()}</td>
+          <td style="width:90px"><button class="ghost" data-id="${m.id}">Eliminar</button></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      totalMatchesEl.textContent = `${rows.length} partido${rows.length!==1?'s':''}`;
+      totalToPayEl.textContent = '$' + Number(total).toLocaleString();
+      detailsEl.textContent = rows.length? `Último partido registrado: ${rows[rows.length-1].home} vs ${rows[rows.length-1].away} (${rows[rows.length-1].date})` : 'No hay partidos registrados.';
+    }
+
+    // Simple event delegation para botones eliminar
+    tableBody.addEventListener('click', e=>{
+      if(e.target.matches('button')){
+        const id = e.target.dataset.id;
+        const idx = matches.findIndex(m=>m.id===id);
+        if(idx>=0){ matches.splice(idx,1); renderTable(document.getElementById('search').value); }
+      }
+    });
+
+    document.getElementById('search').addEventListener('input', e=> renderTable(e.target.value));
+
+    document.getElementById('recalc').addEventListener('click', ()=> renderTable(document.getElementById('search').value));
+
+    document.getElementById('exportCsv').addEventListener('click', ()=>{
+      if(!matches.length) return alert('No hay datos para exportar');
+      const csv = [];
+      csv.push(['fecha','hora','competencia','local','visitante','categoria','pago','informe','notas'].join(','));
+      matches.forEach(m=>{
+        csv.push([m.date,m.time,m.competition,m.home,m.away,m.category,m.pay,m.fileName,`"${(m.notes||'').replace(/"/g,'""')}"`].join(','));
+      });
+      const blob = new Blob([csv.join('\n')],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'partidos_arbitros.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // Escape básico para evitar inyección en el ejemplo de frontend
+    function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    // Cargar datos desde la API
+    async function loadArbitros(){
+      try{
+        const res = await fetch('/api/arbitros');
+        if(!res.ok) throw new Error('Error fetching arbitros');
+        const list = await res.json();
+        const sel = document.getElementById('arbitroSelect');
+        sel.innerHTML = '<option value="">-- Seleccione un árbitro --</option>' + list.map(a=>`<option value="${a.id}">${a.nombre} ${a.apellido} (${a.categoria})</option>`).join('');
+      }catch(e){ console.error(e); }
+    }
+
+    async function loadPartidos(){
+      try{
+        const res = await fetch('/api/partidos');
+        if(!res.ok) throw new Error('Error fetching partidos');
+        const list = await res.json();
+        // Mapear a la estructura esperada por renderTable
+        matches.length = 0;
+        list.forEach(p=>{
+          matches.push({
+            id: p.id,
+            date: p.fecha,
+            competition: p.nombrePartido || '',
+            home: p.nombrePartido || '',
+            away: p.arbitro? (p.arbitro.nombre + ' ' + p.arbitro.apellido) : '',
+            category: p.arbitro? p.arbitro.categoria : '',
+            pay: 0,
+            fileName: p.informe? p.informe.rutaArchivo : null
+          });
+        });
+        renderTable(document.getElementById('search').value);
+        // actualizar resumen
+        document.getElementById('totalMatches').textContent = `${matches.length} partido${matches.length!==1?'s':''}`;
+      }catch(e){ console.error(e); }
+    }
+
+    // Handler para agregar árbitro rápido (usa prompts simples)
+    document.getElementById('addArbitroBtn').addEventListener('click', async ()=>{
+      try{
+        const nombre = prompt('Nombre del árbitro:');
+        if(!nombre) return;
+        const apellido = prompt('Apellido del árbitro:');
+        if(!apellido) return;
+        const email = prompt('Email (opcional):');
+        let categoria = prompt('Categoría (1,2,3):','1');
+        categoria = categoria ? parseInt(categoria) : 1;
+        if (![1,2,3].includes(categoria)) { alert('Categoría inválida. Use 1, 2 o 3.'); return; }
+
+        const payload = { nombre, apellido, email, categoria };
+        const resp = await fetch('/api/arbitros', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if(!resp.ok){ const txt = await resp.text(); throw new Error(txt || resp.status); }
+        const created = await resp.json();
+        await loadArbitros();
+        // preseleccionar el nuevo árbitro
+        const sel = document.getElementById('arbitroSelect');
+        sel.value = created.id;
+      }catch(err){
+        console.error(err);
+        alert('No se pudo crear el árbitro. Revisa la consola.');
+      }
+    });
+
+    // Inicialización
+    loadArbitros();
+    loadPartidos();
+  </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout :: head">
+    <title>Gestión de Árbitros</title>
+</head>
+<body>
+    <div th:replace="layout :: nav"></div>
+    
+    <div class="container mt-4">
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+            <div>
+                <h2 class="mb-1">Gestión de Árbitros</h2>
+                <p class="text-muted">Administra el registro de árbitros del sistema</p>
+            </div>
+            <button class="btn btn-custom-primary d-flex align-items-center" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#arbitroModal">
+                <i class='bx bx-plus-circle me-2'></i>
+                Nuevo Árbitro
+            </button>
+        </div>
+
+        <!-- Filtros y Búsqueda -->
+        <div class="row mb-4 fade-in">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class='bx bx-search'></i>
+                    </span>
+                    <input type="text" 
+                           id="searchArbitro" 
+                           class="form-control border-start-0 ps-0" 
+                           placeholder="Buscar árbitro...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" id="categoriaFilter">
+                    <option value="">Todas las categorías</option>
+                    <option value="1">Categoría 1</option>
+                    <option value="2">Categoría 2</option>
+                    <option value="3">Categoría 3</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabla de árbitros -->
+        <div class="table-responsive fade-in">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Email</th>
+                        <th>Categoría</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="arbitro : ${arbitros}" class="align-middle">
+                        <td th:text="${arbitro.id}"></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm bg-primary rounded-circle text-white d-flex align-items-center justify-content-center me-2" 
+                                     th:text="${#strings.substring(arbitro.nombre,0,1)}">
+                                </div>
+                                <span th:text="${arbitro.nombre}"></span>
+                            </div>
+                        </td>
+                        <td th:text="${arbitro.apellido}"></td>
+                        <td th:text="${arbitro.email}"></td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="${arbitro.categoria == 1 ? 'bg-success' : 
+                                                  arbitro.categoria == 2 ? 'bg-primary' : 'bg-warning'}"
+                                  th:text="'Categoría ' + ${arbitro.categoria}">
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a th:href="@{/arbitros/{id}/edit(id=${arbitro.id})}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class='bx bx-edit-alt'></i>
+                                </a>
+                                <a th:href="@{/arbitros/{id}/delete(id=${arbitro.id})}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('¿Estás seguro de eliminar este árbitro?')">
+                                    <i class='bx bx-trash'></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Modal para nuevo/editar árbitro -->
+        <div class="modal fade modal-custom" id="arbitroModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="arbitroModalLabel">
+                            <i class='bx bx-user-plus me-2'></i>
+                            Nuevo Árbitro
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form th:action="@{/arbitros/save}" 
+                              method="post" 
+                              th:object="${arbitro}"
+                              class="form-custom needs-validation"
+                              novalidate>
+                            <input type="hidden" th:field="*{id}" />
+                            
+                            <div class="mb-4">
+                                <label for="nombre" class="form-label">Nombre</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class='bx bx-user'></i>
+                                    </span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="nombre" 
+                                           th:field="*{nombre}" 
+                                           required
+                                           placeholder="Ingrese el nombre">
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="apellido" class="form-label">Apellido</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class='bx bx-user'></i>
+                                    </span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="apellido" 
+                                           th:field="*{apellido}" 
+                                           required
+                                           placeholder="Ingrese el apellido">
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="email" class="form-label">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class='bx bx-envelope'></i>
+                                    </span>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           th:field="*{email}" 
+                                           required
+                                           placeholder="nombre@ejemplo.com">
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="categoria" class="form-label">Categoría</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class='bx bx-medal'></i>
+                                    </span>
+                                    <select class="form-select" 
+                                            id="categoria" 
+                                            th:field="*{categoria}" 
+                                            required>
+                                        <option value="">Selecciona una categoría</option>
+                                        <option value="1">Categoría 1</option>
+                                        <option value="2">Categoría 2</option>
+                                        <option value="3">Categoría 3</option>
+                                    </select>
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" 
+                                        class="btn btn-outline-secondary" 
+                                        data-bs-dismiss="modal">
+                                    <i class='bx bx-x me-1'></i>
+                                    Cancelar
+                                </button>
+                                <button type="submit" 
+                                        class="btn btn-custom-primary">
+                                    <i class='bx bx-check me-1'></i>
+                                    Guardar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts específicos de la página -->
+    <script>
+        // Validación del formulario
+        (() => {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+
+        // Funcionalidad de búsqueda
+        document.getElementById('searchArbitro').addEventListener('input', function(e) {
+            const searchText = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchText) ? '' : 'none';
+            });
+        });
+
+        // Filtro por categoría
+        document.getElementById('categoriaFilter').addEventListener('change', function(e) {
+            const categoria = e.target.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                if (!categoria) {
+                    row.style.display = '';
+                    return;
+                }
+                
+                const categoriaCell = row.querySelector('td:nth-child(5)');
+                const categoriaText = categoriaCell.textContent;
+                row.style.display = categoriaText.includes(categoria) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

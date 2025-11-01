@@ -1,0 +1,15 @@
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\ContabilidadArbitrosApplication.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\controller\ArbitroController.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\controller\ArbitroWebController.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\controller\HomeController.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\controller\InformeWebController.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\controller\PartidoController.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\controller\PartidoWebController.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\model\Arbitro.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\model\InformeArbitral.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\model\Partido.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\repository\ArbitroRepository.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\repository\InformeArbitralRepository.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\repository\PartidoRepository.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\service\ArbitroService.java
+C:\Proyectos\contabilidad-arbitros\src\main\java\com\arbitros\contabilidad_arbitros\service\PartidoService.java
